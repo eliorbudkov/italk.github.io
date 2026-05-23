@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6B9080" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>מדברים בתמונות</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #F5F0E8;
+      --surface: #FFFFFF;
+      --text: #2C3E50;
+      --text-soft: #5A6B7B;
+      --accent: #6B9080;
+      --accent-soft: #A4C3B2;
+      --shadow: rgba(44, 62, 80, 0.08);
+      --shadow-strong: rgba(44, 62, 80, 0.14);
+      --border: rgba(44, 62, 80, 0.06);
+      --tint-water: #DCEEF5;
+      --tint-food: #FCE7D2;
+      --tint-toilet: #E6DEF2;
+      --tint-sleep: #D5DCEA;
+      --tint-walk: #DDEDD6;
+      --tint-help: #FBE9C7;
+      --tint-shower: #D6EAF0;
+      --tint-mom: #F7D7E0;
+      --tint-dad: #D8E4F2;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1E2530;
+      --surface: #2A3441;
+      --text: #E8E4DC;
+      --text-soft: #B8BFC9;
+      --accent: #88B0A4;
+      --accent-soft: #6B9080;
+      --shadow: rgba(0, 0, 0, 0.25);
+      --shadow-strong: rgba(0, 0, 0, 0.4);
+      --border: rgba(255, 255, 255, 0.06);
+      --tint-water: #2D4A5C;
+      --tint-food: #5C4434;
+      --tint-toilet: #3F3552;
+      --tint-sleep: #2F3850;
+      --tint-walk: #3A4F35;
+      --tint-help: #5C4A2A;
+      --tint-shower: #2A4A55;
+      --tint-mom: #5A2E3E;
+      --tint-dad: #2C3E5C;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Rubik', 'Arial Hebrew', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 0.4s ease, color 0.4s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 0 2px 8px var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .app-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-title-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    main {
+      flex: 1;
+      padding: 24px 20px 40px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 18px;
+    }
+
+    @media (min-width: 600px) {
+      .grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 24px;
+      }
+      main {
+        padding: 32px 28px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .grid {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      box-shadow: 0 4px 14px var(--shadow);
+      border: 1px solid var(--border);
+      min-height: 180px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 600px) {
+      .card {
+        min-height: 220px;
+        padding: 24px 18px;
+      }
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--card-tint);
+      opacity: 0.5;
+      z-index: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 8px 24px var(--shadow-strong);
+    }
+
+    .card:active {
+      transform: scale(0.95);
+    }
+
+    .card.speaking {
+      animation: gentle-pulse 0.6s ease;
+    }
+
+    .card.speaking::before {
+      opacity: 0.9;
+    }
+
+    @keyframes gentle-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .card-icon {
+      width: 100px;
+      height: 100px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (min-width: 600px) {
+      .card-icon {
+        width: 120px;
+        height: 120px;
+      }
+    }
+
+    .card-icon svg,
+    .card-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .card-label {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      line-height: 1.2;
+    }
+
+    @media (min-width: 600px) {
+      .card-label {
+        font-size: 24px;
+      }
+    }
+
+    /* Settings modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 28px 24px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      transform: scale(0.95);
+      transition: transform 0.25s ease;
+    }
+
+    .modal-backdrop.show .modal {
+      transform: scale(1);
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 20px;
+      color: var(--text);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .setting-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .setting-label {
+      font-size: 16px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .setting-desc {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    select, .voice-select {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      cursor: pointer;
+      max-width: 200px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      background: var(--bg);
+      border-radius: 15px;
+      cursor: pointer;
+      transition: background 0.25s ease;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .toggle.on {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.25s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle.on::after {
+      transform: translateX(-22px);
+    }
+
+    .modal-close-row {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Add card form */
+    .add-card-form input,
+    .add-card-form textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      margin-top: 8px;
+      box-sizing: border-box;
+    }
+
+    .add-card-form textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .add-card-form label {
+      display: block;
+      margin-top: 14px;
+      font-weight: 500;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 8px;
+      background: var(--bg);
+      border-radius: 10px;
+    }
+
+    /* Icon mode tabs */
+    .icon-mode-tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .icon-mode-tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .icon-mode-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 2px 6px var(--shadow);
+    }
+
+    /* Photo upload */
+    .photo-upload-area {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .photo-upload-area.show {
+      display: flex;
+    }
+
+    .photo-preview {
+      width: 140px;
+      height: 140px;
+      border-radius: 20px;
+      background: var(--bg);
+      border: 3px dashed var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-preview-empty {
+      color: var(--text-soft);
+      text-align: center;
+      font-size: 13px;
+      padding: 10px;
+    }
+
+    .photo-upload-btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .photo-upload-btn:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .photo-upload-btn:active {
+      transform: scale(0.96);
+    }
+
+    #photoFileInput {
+      display: none;
+    }
+
+    /* Card photo display */
+    .card-icon.has-photo {
+      width: 120px;
+      height: 120px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    @media (min-width: 600px) {
+      .card-icon.has-photo {
+        width: 140px;
+        height: 140px;
+      }
+    }
+
+    .card-icon img.card-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 18px;
+    }
+
+    /* Edit hint */
+    .card-edit-hint {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(107, 144, 128, 0.95);
+      color: white;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    body.edit-mode .card-edit-hint {
+      display: flex;
+    }
+
+    .emoji-option {
+      font-size: 28px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+      border: 2px solid transparent;
+    }
+
+    .emoji-option:hover {
+      background: var(--accent-soft);
+    }
+
+    .emoji-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .card-custom-icon {
+      font-size: 80px;
+      line-height: 1;
+    }
+
+    @media (min-width: 600px) {
+      .card-custom-icon {
+        font-size: 100px;
+      }
+    }
+
+    .card-delete {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 100, 100, 0.85);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      font-weight: bold;
+    }
+
+    body.edit-mode .card-delete {
+      display: flex;
+    }
+
+    body.edit-mode .card {
+      animation: wobble 1.5s ease-in-out infinite;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(-0.5deg); }
+      75% { transform: rotate(0.5deg); }
+    }
+
+    .add-new-card {
+      background: transparent;
+      border: 3px dashed var(--accent-soft);
+      box-shadow: none;
+      color: var(--text-soft);
+    }
+
+    .add-new-card::before {
+      display: none;
+    }
+
+    .add-new-card .card-icon {
+      font-size: 60px;
+      color: var(--accent);
+    }
+
+    .add-new-card:hover {
+      background: var(--accent-soft);
+    }
+
+    /* Status banner */
+    .status-banner {
+      background: #FFF4D6;
+      color: #6B4F00;
+      border: 1px solid #F4D58F;
+      padding: 12px 16px;
+      margin: 16px 20px 0;
+      border-radius: 12px;
+      font-size: 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.4;
+    }
+
+    .status-banner.show {
+      display: flex;
+    }
+
+    .status-banner button {
+      background: #6B9080;
+      color: white;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .status-banner {
+      background: #3D3520;
+      color: #F4D58F;
+      border-color: #6B5A2E;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--text);
+      color: var(--surface);
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px var(--shadow-strong);
+      transition: transform 0.3s ease;
+      z-index: 200;
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="app-title">
+      <div class="app-title-icon">💬</div>
+      <span>מדברים בתמונות</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="editBtn" aria-label="עריכה" title="עריכה">✏️</button>
+      <button class="icon-btn" id="themeBtn" aria-label="החלפת ערכת נושא" title="ערכת נושא">🌙</button>
+      <button class="icon-btn" id="settingsBtn" aria-label="הגדרות" title="הגדרות">⚙️</button>
+    </div>
+  </header>
+
+  <div class="status-banner" id="statusBanner">
+    <span id="statusText"></span>
+    <button id="statusActionBtn">בדוק קול</button>
+  </div>
+
+  <main>
+    <div class="grid" id="cardGrid"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2 class="modal-title">הגדרות</h2>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">מנוע קולי</div>
+          <div class="setting-desc">מערכת = קול גברי (Asaf), אונליין = קול נשי + אפקט ילדותי</div>
+        </div>
+        <select id="engineSelect">
+          <option value="system" selected>מערכת - קול גברי (Asaf)</option>
+          <option value="google">גוגל - אפקט ילדותי (קול נשי)</option>
+        </select>
+      </div>
+
+      <div class="setting-row" id="voiceRow">
+        <div>
+          <div class="setting-label">קול מערכת</div>
+          <div class="setting-desc">פעיל רק במצב "מערכת"</div>
+        </div>
+        <select class="voice-select" id="voiceSelect"></select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">מהירות דיבור</div>
+          <div class="setting-desc">איטית מומלצת לילדים</div>
+        </div>
+        <select id="rateSelect">
+          <option value="0.7">איטית מאוד</option>
+          <option value="0.85" selected>איטית</option>
+          <option value="1">רגילה</option>
+          <option value="1.15">מהירה</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">גובה הקול</div>
+          <div class="setting-desc">אפקט ילדותי - פעיל רק במצב גוגל אונליין</div>
+        </div>
+        <select id="pitchSelect">
+          <option value="0.85">גברי בוגר</option>
+          <option value="1">רגיל</option>
+          <option value="1.4">נער</option>
+          <option value="1.7">ילד</option>
+          <option value="1.9" selected>ילד קטן</option>
+          <option value="2.2">ילד צעיר מאוד</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">מצב כהה</div>
+          <div class="setting-desc">תצוגה נעימה לעיניים</div>
+        </div>
+        <div class="toggle" id="themeToggle"></div>
+      </div>
+
+      <div class="modal-close-row">
+        <button class="btn btn-primary" id="closeSettingsBtn">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Card Modal -->
+  <div class="modal-backdrop" id="addCardModal">
+    <div class="modal">
+      <h2 class="modal-title" id="cardModalTitle">הוספת כרטיסיה</h2>
+
+      <div class="add-card-form">
+        <label>שם הכרטיסיה</label>
+        <input type="text" id="newCardLabel" placeholder="לדוגמה: מוסיקה" />
+
+        <label>הטקסט שיוקרא</label>
+        <textarea id="newCardSpeech" placeholder="לדוגמה: אני רוצה לשמוע מוסיקה"></textarea>
+
+        <label>תמונה</label>
+        <div class="icon-mode-tabs">
+          <button type="button" class="icon-mode-tab active" data-mode="emoji">סמל</button>
+          <button type="button" class="icon-mode-tab" data-mode="photo">📷 תמונה אישית</button>
+        </div>
+
+        <div class="emoji-grid" id="emojiGrid"></div>
+
+        <div class="photo-upload-area" id="photoUploadArea">
+          <div class="photo-preview" id="photoPreview">
+            <div class="photo-preview-empty">אין תמונה<br/>לחץ "בחר תמונה"</div>
+          </div>
+          <input type="file" id="photoFileInput" accept="image/*"/>
+          <button type="button" class="photo-upload-btn" id="photoUploadBtn">📷 בחר תמונה</button>
+        </div>
+      </div>
+
+      <div class="modal-close-row">
+        <button class="btn btn-secondary" id="cancelAddCardBtn">ביטול</button>
+        <button class="btn btn-primary" id="saveCardBtn">הוסף</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============ Real Emoji Icons (Twemoji from CDN) ============
+    const TWEMOJI_BASE = 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/';
+
+    // Each entry: { code: twemoji hex codepoint(s), emoji: native fallback }
+    const ICONS = {
+      water:  { code: '1f964', emoji: '🥤' },
+      food:   { code: '1f37d', emoji: '🍽' },
+      toilet: { code: '1f6bd', emoji: '🚽' },
+      sleep:  { code: '1f6cc', emoji: '🛌' },
+      walk:   { code: '1f6b6', emoji: '🚶' },
+      help:   { code: '1f64b', emoji: '🙋' },
+      shower: { code: '1f6bf', emoji: '🚿' },
+      mom:    { code: '1f469', emoji: '👩' },
+      dad:    { code: '1f468', emoji: '👨' }
+    };
+
+    function emojiToCodepoint(emoji) {
+      const codes = [];
+      for (const ch of emoji) {
+        const cp = ch.codePointAt(0);
+        if (cp !== 0xFE0F) codes.push(cp.toString(16));
+      }
+      return codes.join('-');
+    }
+
+    function iconImgHtml(card) {
+      // Personal photo overrides everything
+      if (card.photo) {
+        return `<img class="card-photo" src="${card.photo}" alt="${card.label}" draggable="false"/>`;
+      }
+      const def = ICONS[card.icon];
+      if (def) {
+        const url = TWEMOJI_BASE + def.code + '.svg';
+        const safeEmoji = def.emoji.replace(/'/g, "&apos;");
+        return `<img src="${url}" alt="${card.label}" draggable="false" onerror="this.outerHTML='<span class=&quot;card-custom-icon&quot;>${safeEmoji}</span>'"/>`;
+      }
+      // Custom card — card.icon is an emoji character
+      const code = emojiToCodepoint(card.icon);
+      const url = TWEMOJI_BASE + code + '.svg';
+      const safeEmoji = (card.icon || '').replace(/'/g, "&apos;");
+      return `<img src="${url}" alt="${card.label}" draggable="false" onerror="this.outerHTML='<span class=&quot;card-custom-icon&quot;>${safeEmoji}</span>'"/>`;
+    }
+
+    // Resize uploaded image to keep storage size reasonable
+    async function processImageFile(file, maxSize = 400) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            // Square crop from center
+            const size = Math.min(width, height);
+            const sx = (width - size) / 2;
+            const sy = (height - size) / 2;
+            const target = Math.min(size, maxSize);
+            canvas.width = target;
+            canvas.height = target;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, sx, sy, size, size, 0, 0, target, target);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+          };
+          img.onerror = () => reject(new Error('Failed to load image'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ============ (legacy SVG illustrations — kept for reference but unused) ============
+    const LEGACY_ICONS_UNUSED = {
+      water: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="waterFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8FD4ED"/>
+            <stop offset="50%" stop-color="#3E9DD0"/>
+            <stop offset="100%" stop-color="#1F6FA5"/>
+          </linearGradient>
+          <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+            <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="ice1" cx="0.3" cy="0.3">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#C8E5F0" stop-opacity="0.7"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="50" cy="93" rx="24" ry="2.5" fill="#1F2937" opacity="0.18"/>
+        <path d="M28 22 L72 22 L67 88 Q66.5 91 63 91 L37 91 Q33.5 91 33 88 Z" fill="#EAF4F9" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M31 42 L69 42 L65 88 Q64.5 89.5 63 89.5 L37 89.5 Q35.5 89.5 35 88 Z" fill="url(#waterFill)"/>
+        <ellipse cx="50" cy="42" rx="19" ry="3" fill="#C8E8F2"/>
+        <ellipse cx="50" cy="42" rx="17" ry="2" fill="#6FB8DC" opacity="0.7"/>
+        <path d="M42 52 L50 50 L52 58 L44 60 Z" fill="url(#ice1)" stroke="#FFFFFF" stroke-width="0.6" opacity="0.9"/>
+        <path d="M54 62 L62 60 L63 68 L55 70 Z" fill="url(#ice1)" stroke="#FFFFFF" stroke-width="0.6" opacity="0.9"/>
+        <path d="M37 30 L40 80" stroke="url(#glassShine)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M62 78 L64 86" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+        <ellipse cx="50" cy="22" rx="22" ry="4" fill="#F8FBFD" stroke="#1F2937" stroke-width="2.2"/>
+        <ellipse cx="50" cy="22" rx="18" ry="2.5" fill="#A8CCD8" opacity="0.5"/>
+        <path d="M77 38 Q73 44 77 50 Q81 44 77 38" fill="#5AB3D8" stroke="#1F6FA5" stroke-width="1"/>
+        <circle cx="77" cy="44" r="1" fill="#FFFFFF" opacity="0.8"/>
+      </svg>`,
+
+      food: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skinEat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FAD9B0"/>
+            <stop offset="100%" stop-color="#E0A878"/>
+          </linearGradient>
+          <linearGradient id="hairEat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8B5A2B"/>
+            <stop offset="100%" stop-color="#4A2810"/>
+          </linearGradient>
+          <linearGradient id="shirtEat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F4B85E"/>
+            <stop offset="100%" stop-color="#D89A30"/>
+          </linearGradient>
+          <linearGradient id="bibEat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="100%" stop-color="#DCE2E8"/>
+          </linearGradient>
+          <linearGradient id="breadEat" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F5C778"/>
+            <stop offset="100%" stop-color="#A06820"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="50" cy="96" rx="36" ry="2.5" fill="#1F2937" opacity="0.18"/>
+        <path d="M12 88 Q14 72 50 70 Q86 72 88 88 L88 97 L12 97 Z" fill="url(#shirtEat)" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M24 78 Q22 84 28 88 M76 78 Q78 84 72 88" stroke="#A06820" stroke-width="1.2" fill="none" opacity="0.6"/>
+        <rect x="44" y="62" width="12" height="9" fill="url(#skinEat)" stroke="#1F2937" stroke-width="1.8"/>
+        <path d="M36 66 Q36 72 50 72 Q64 72 64 66 Q62 86 60 92 L40 92 Q38 86 36 66 Z" fill="url(#bibEat)" stroke="#1F2937" stroke-width="2"/>
+        <circle cx="44" cy="80" r="1.5" fill="#F8A8B8"/>
+        <circle cx="56" cy="82" r="1.5" fill="#9BC4E2"/>
+        <circle cx="48" cy="86" r="1.3" fill="#9BCC7B"/>
+        <circle cx="54" cy="88" r="1.3" fill="#F4D85E"/>
+        <ellipse cx="50" cy="40" rx="25" ry="26" fill="url(#skinEat)" stroke="#1F2937" stroke-width="2.2"/>
+        <path d="M24 32 Q24 10 50 8 Q76 10 76 32 Q78 38 76 42 L72 38 Q66 28 50 28 Q34 28 28 38 L24 42 Q22 38 24 32 Z" fill="url(#hairEat)" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M48 10 L44 2 L52 4 L50 10 Z" fill="url(#hairEat)" stroke="#1F2937" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M30 36 Q34 26 42 26 M58 26 Q66 26 70 36" stroke="#3A1F08" stroke-width="0.8" fill="none" opacity="0.6"/>
+        <path d="M34 32 Q40 30 46 33" stroke="#3A1F08" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M54 33 Q60 30 66 32" stroke="#3A1F08" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M33 41 Q40 36 47 41" stroke="#1F2937" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M53 41 Q60 36 67 41" stroke="#1F2937" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <circle cx="32" cy="50" r="4.5" fill="#F8A8B8" opacity="0.65"/>
+        <circle cx="68" cy="50" r="4.5" fill="#F8A8B8" opacity="0.65"/>
+        <ellipse cx="50" cy="44" rx="1.5" ry="0.8" fill="#E0A878" opacity="0.7"/>
+        <ellipse cx="50" cy="56" rx="9" ry="6" fill="#7A2818" stroke="#1F2937" stroke-width="2.2"/>
+        <path d="M42 52 L58 52 L57 56 L43 56 Z" fill="#FFFFFF" stroke="#1F2937" stroke-width="0.8"/>
+        <path d="M46 52 L46 56 M50 52 L50 56 M54 52 L54 56" stroke="#1F2937" stroke-width="0.5"/>
+        <ellipse cx="50" cy="60" rx="5" ry="2.5" fill="#FF7080"/>
+        <ellipse cx="50" cy="60" rx="3" ry="1.2" fill="#F45060" opacity="0.6"/>
+        <ellipse cx="78" cy="84" rx="9" ry="14" fill="url(#skinEat)" stroke="#1F2937" stroke-width="2.2"/>
+        <path d="M72 70 Q70 64 68 60" stroke="url(#skinEat)" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <path d="M72 70 Q70 64 68 60" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M77 70 Q75 64 73 60" stroke="url(#skinEat)" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <circle cx="70" cy="58" r="6" fill="url(#skinEat)" stroke="#1F2937" stroke-width="2"/>
+        <path d="M66 60 Q68 62 72 60 M67 56 Q69 54 71 56" stroke="#C68A5C" stroke-width="0.6" fill="none" opacity="0.7"/>
+        <path d="M58 52 L72 48 L75 56 L60 60 Z" fill="url(#breadEat)" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M59 54 L72 50 L74 55 L61 58 Z" fill="#86A86C" stroke="#5C7A4A" stroke-width="0.8"/>
+        <path d="M60 55 L73 51 L74 54 L61 57 Z" fill="#D04A2A" opacity="0.7"/>
+        <path d="M58 52 Q56 53 56 55 Q56 57 57 58 Q58 59 60 60" stroke="#1F2937" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="56" cy="55" rx="1" ry="1.5" fill="#7A2818"/>
+        <ellipse cx="64" cy="50" rx="1" ry="0.6" fill="#FFF8DC" stroke="#A06820" stroke-width="0.3"/>
+        <ellipse cx="69" cy="49" rx="1" ry="0.6" fill="#FFF8DC" stroke="#A06820" stroke-width="0.3"/>
+        <circle cx="44" cy="66" r="0.7" fill="#A06820"/>
+        <circle cx="56" cy="68" r="0.6" fill="#A06820"/>
+        <circle cx="50" cy="69" r="0.5" fill="#A06820"/>
+      </svg>`,
+
+      toilet: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ceramicBowl" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="100%" stop-color="#D8DEE5"/>
+          </linearGradient>
+          <radialGradient id="waterBowl" cx="0.5" cy="0.4">
+            <stop offset="0%" stop-color="#A8DCEC"/>
+            <stop offset="100%" stop-color="#4A90C2"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="50" cy="93" rx="34" ry="3" fill="#1F2937" opacity="0.2"/>
+        <rect x="30" y="14" width="40" height="32" rx="5" fill="url(#ceramicBowl)" stroke="#1F2937" stroke-width="2.2"/>
+        <rect x="32" y="16" width="36" height="3" rx="1.5" fill="#FFFFFF" opacity="0.7"/>
+        <rect x="56" y="22" width="8" height="5" rx="2" fill="#B8C2CC" stroke="#1F2937" stroke-width="1.8"/>
+        <rect x="58" y="23" width="4" height="2" rx="0.5" fill="#7A8693"/>
+        <rect x="36" y="22" width="14" height="3" rx="1" fill="#D8DEE5" stroke="#1F2937" stroke-width="0.8"/>
+        <rect x="36" y="29" width="14" height="3" rx="1" fill="#D8DEE5" stroke="#1F2937" stroke-width="0.8"/>
+        <rect x="36" y="36" width="14" height="3" rx="1" fill="#D8DEE5" stroke="#1F2937" stroke-width="0.8"/>
+        <path d="M28 46 L72 46 L70 54 L30 54 Z" fill="url(#ceramicBowl)" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <ellipse cx="50" cy="68" rx="32" ry="20" fill="url(#ceramicBowl)" stroke="#1F2937" stroke-width="2.2"/>
+        <ellipse cx="50" cy="63" rx="26" ry="16" fill="#F0F4F7" stroke="#1F2937" stroke-width="2"/>
+        <ellipse cx="50" cy="63" rx="22" ry="13" fill="url(#waterBowl)" stroke="#2E7AA5" stroke-width="1"/>
+        <ellipse cx="50" cy="61" rx="20" ry="11" fill="#7AC0D8" opacity="0.6"/>
+        <ellipse cx="46" cy="58" rx="3" ry="1.5" fill="#FFFFFF" opacity="0.7"/>
+        <ellipse cx="56" cy="60" rx="2" ry="1" fill="#FFFFFF" opacity="0.6"/>
+        <path d="M20 85 L80 85" stroke="#1F2937" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="50" cy="90" rx="36" ry="2" fill="#E0E4E8"/>
+        <path d="M30 46 L30 14 M70 46 L70 14" stroke="#1F2937" stroke-width="0.6" opacity="0.5"/>
+      </svg>`,
+
+      sleep: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="blanket" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9BC4E2"/>
+            <stop offset="100%" stop-color="#5587B5"/>
+          </linearGradient>
+          <linearGradient id="bedframe" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#C68A5C"/>
+            <stop offset="100%" stop-color="#8B5A2B"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="50" cy="93" rx="40" ry="2.5" fill="#1F2937" opacity="0.18"/>
+        <rect x="6" y="32" width="6" height="55" rx="2" fill="url(#bedframe)" stroke="#1F2937" stroke-width="2"/>
+        <rect x="88" y="50" width="6" height="37" rx="2" fill="url(#bedframe)" stroke="#1F2937" stroke-width="2"/>
+        <rect x="6" y="60" width="88" height="22" rx="3" fill="url(#bedframe)" stroke="#1F2937" stroke-width="2.2"/>
+        <rect x="10" y="50" width="82" height="14" rx="2" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+        <path d="M10 50 L92 50 L92 56 L10 56 Z" fill="#F0F4F7"/>
+        <path d="M14 50 Q40 32 64 50" fill="url(#blanket)" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M18 48 Q40 36 60 48" fill="none" stroke="#3F6890" stroke-width="1" opacity="0.5"/>
+        <rect x="14" y="38" width="28" height="14" rx="3" fill="#FFFFFF" stroke="#1F2937" stroke-width="2"/>
+        <path d="M14 40 Q28 36 42 40" fill="none" stroke="#D8E0E4" stroke-width="1.5"/>
+        <ellipse cx="28" cy="44" rx="8" ry="4" fill="#F4C898" stroke="#1F2937" stroke-width="1.8"/>
+        <path d="M22 42 Q28 38 34 42" stroke="#6B3D3D" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M25 44 L25 44.5 M31 44 L31 44.5" stroke="#1F2937" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M26 46 Q28 47.5 30 46" stroke="#D86F4F" stroke-width="1" fill="none" stroke-linecap="round"/>
+        <text x="58" y="30" font-family="Arial Black, Arial" font-size="18" font-weight="900" fill="#5587B5">Z</text>
+        <text x="68" y="22" font-family="Arial Black, Arial" font-size="13" font-weight="900" fill="#7AA5C8">z</text>
+        <text x="76" y="16" font-family="Arial Black, Arial" font-size="10" font-weight="900" fill="#9BC4E2"/>
+        <text x="76" y="16" font-family="Arial Black, Arial" font-size="10" font-weight="900" fill="#9BC4E2">z</text>
+        <circle cx="86" cy="22" r="2" fill="#FBE9C7"/>
+        <circle cx="84" cy="14" r="1.2" fill="#FBE9C7"/>
+      </svg>`,
+
+      walk: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#B8E0EC"/>
+            <stop offset="100%" stop-color="#E8F4F8"/>
+          </linearGradient>
+          <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9BCC7B"/>
+            <stop offset="100%" stop-color="#5C8A3A"/>
+          </linearGradient>
+          <radialGradient id="sunGrad" cx="0.5" cy="0.5">
+            <stop offset="0%" stop-color="#FFEB85"/>
+            <stop offset="100%" stop-color="#F4B860"/>
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="100" height="74" fill="url(#sky)"/>
+        <circle cx="20" cy="22" r="9" fill="url(#sunGrad)" stroke="#D89A30" stroke-width="1.5"/>
+        <g stroke="#F4D85E" stroke-width="2" stroke-linecap="round">
+          <path d="M20 8 L20 4"/>
+          <path d="M20 40 L20 36"/>
+          <path d="M4 22 L8 22"/>
+          <path d="M32 22 L36 22"/>
+          <path d="M9 11 L12 14"/>
+          <path d="M28 30 L31 33"/>
+          <path d="M9 33 L12 30"/>
+          <path d="M28 14 L31 11"/>
+        </g>
+        <ellipse cx="75" cy="20" rx="9" ry="4" fill="#FFFFFF" opacity="0.9"/>
+        <ellipse cx="82" cy="18" rx="7" ry="3.5" fill="#FFFFFF" opacity="0.9"/>
+        <ellipse cx="50" cy="22" rx="8" ry="3.5" fill="#FFFFFF" opacity="0.85"/>
+        <rect x="0" y="68" width="100" height="32" fill="url(#grass)"/>
+        <path d="M0 68 L100 68" stroke="#5C8A3A" stroke-width="0.5"/>
+        <path d="M8 72 L8 68 M12 72 L12 68 M16 72 L16 68 M24 72 L24 68 M30 72 L30 68 M88 72 L88 68 M92 72 L92 68 M96 72 L96 68" stroke="#5C8A3A" stroke-width="1.2"/>
+        <path d="M28 66 Q26 60 28 50 Q30 40 38 38 Q46 36 50 42 Q52 38 56 38 Q62 38 64 44 Q66 50 64 60 Q62 66 60 66 Z" fill="#3D6028" stroke="#1F2937" stroke-width="2"/>
+        <rect x="44" y="66" width="4" height="6" fill="#6B4520" stroke="#1F2937" stroke-width="1.5"/>
+        <circle cx="65" cy="40" r="7" fill="#F4C898" stroke="#1F2937" stroke-width="2"/>
+        <circle cx="62" cy="40" r="1" fill="#1F2937"/>
+        <circle cx="68" cy="40" r="1" fill="#1F2937"/>
+        <path d="M63 43 Q65 45 67 43" stroke="#D86F4F" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <path d="M58 35 Q65 30 72 35 L72 33 Q65 28 58 33 Z" fill="#6B3D2A" stroke="#1F2937" stroke-width="1.5"/>
+        <rect x="61" y="47" width="8" height="14" rx="2" fill="#D8503A" stroke="#1F2937" stroke-width="2"/>
+        <path d="M65 48 L65 60" stroke="#A03020" stroke-width="0.8" opacity="0.5"/>
+        <path d="M61 50 L54 56" stroke="#F4C898" stroke-width="3" stroke-linecap="round"/>
+        <path d="M54 56 L52 60" stroke="#1F2937" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M69 50 L76 55" stroke="#F4C898" stroke-width="3" stroke-linecap="round"/>
+        <rect x="62" y="61" width="3" height="10" fill="#3A5B8C" stroke="#1F2937" stroke-width="1.5"/>
+        <rect x="65" y="61" width="3" height="10" fill="#3A5B8C" stroke="#1F2937" stroke-width="1.5"/>
+        <ellipse cx="63" cy="73" rx="3" ry="1.5" fill="#1F2937"/>
+        <ellipse cx="67" cy="73" rx="3" ry="1.5" fill="#1F2937"/>
+      </svg>`,
+
+      help: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skinHelp" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FAD9B0"/>
+            <stop offset="100%" stop-color="#E0A878"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="50" cy="93" rx="30" ry="2.5" fill="#1F2937" opacity="0.15"/>
+        <path d="M58 14 Q60 8 65 8 Q70 8 70 14 L70 18 L58 18 Z" fill="#F4D85E" stroke="#1F2937" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M62 8 L64 4 M68 8 L70 4 M58 14 L54 12 M70 14 L74 12" stroke="#F4D85E" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M32 76 Q32 70 36 68 L36 50 Q36 44 42 44 Q44 44 45 46 L45 22 Q45 16 51 16 Q57 16 57 22 L57 42 Q57 44 59 44 Q62 44 63 47 L63 56 Q66 50 71 50 Q76 50 76 56 L76 75 Q76 86 64 88 L42 88 Q32 88 32 76 Z"
+          fill="url(#skinHelp)" stroke="#1F2937" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M45 46 L45 64 M53 44 L53 60 M61 50 L61 62" stroke="#C68A5C" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.6"/>
+        <path d="M42 60 Q44 62 46 60 M50 58 Q52 60 54 58 M58 60 Q60 62 62 60" stroke="#C68A5C" stroke-width="0.8" fill="none" opacity="0.5"/>
+        <rect x="32" y="80" width="44" height="14" rx="3" fill="#5878A8" stroke="#1F2937" stroke-width="2.2"/>
+        <path d="M32 84 L76 84" stroke="#3A5B8C" stroke-width="1" opacity="0.6"/>
+      </svg>`,
+
+      shower: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="tiles" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#E0EDF2"/>
+            <stop offset="100%" stop-color="#B8D4E0"/>
+          </linearGradient>
+          <radialGradient id="chrome" cx="0.5" cy="0.3">
+            <stop offset="0%" stop-color="#F0F4F7"/>
+            <stop offset="60%" stop-color="#A8B5BD"/>
+            <stop offset="100%" stop-color="#6B7882"/>
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="100" height="100" fill="url(#tiles)"/>
+        <path d="M0 30 L100 30 M0 50 L100 50 M0 70 L100 70 M0 90 L100 90" stroke="#A8C4D0" stroke-width="0.6" opacity="0.7"/>
+        <path d="M20 10 L20 100 M50 10 L50 100 M80 10 L80 100" stroke="#A8C4D0" stroke-width="0.6" opacity="0.7"/>
+        <path d="M50 4 L50 22" stroke="#5B6770" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M48 6 L48 22" stroke="#D8E0E4" stroke-width="1" stroke-linecap="round"/>
+        <ellipse cx="50" cy="28" rx="22" ry="7" fill="url(#chrome)" stroke="#1F2937" stroke-width="2.2"/>
+        <ellipse cx="50" cy="26" rx="22" ry="5" fill="url(#chrome)" stroke="#1F2937" stroke-width="2"/>
+        <ellipse cx="50" cy="24.5" rx="18" ry="2" fill="#F8FBFD" opacity="0.7"/>
+        <g fill="#1F2937">
+          <circle cx="36" cy="30" r="1.3"/>
+          <circle cx="42" cy="31" r="1.3"/>
+          <circle cx="48" cy="31.5" r="1.3"/>
+          <circle cx="54" cy="31.5" r="1.3"/>
+          <circle cx="60" cy="31" r="1.3"/>
+          <circle cx="64" cy="30" r="1.3"/>
+          <circle cx="39" cy="33" r="1"/>
+          <circle cx="45" cy="33.5" r="1"/>
+          <circle cx="51" cy="34" r="1"/>
+          <circle cx="57" cy="33.5" r="1"/>
+          <circle cx="61" cy="33" r="1"/>
+          <circle cx="42" cy="35" r="0.8"/>
+          <circle cx="50" cy="35.5" r="0.8"/>
+          <circle cx="58" cy="35" r="0.8"/>
+        </g>
+        <g stroke-linecap="round" fill="none">
+          <path d="M36 38 Q35 50 37 64" stroke="#5AB3D8" stroke-width="2.5"/>
+          <path d="M42 38 Q41 52 43 66" stroke="#7DC8E8" stroke-width="2.5"/>
+          <path d="M48 39 Q47 54 49 68" stroke="#5AB3D8" stroke-width="2.5"/>
+          <path d="M52 39 Q53 54 51 68" stroke="#7DC8E8" stroke-width="2.5"/>
+          <path d="M58 38 Q59 52 57 66" stroke="#5AB3D8" stroke-width="2.5"/>
+          <path d="M64 38 Q65 50 63 64" stroke="#7DC8E8" stroke-width="2.5"/>
+          <path d="M39 40 Q38 50 40 60" stroke="#A8DCEC" stroke-width="1.5"/>
+          <path d="M45 41 Q44 52 46 62" stroke="#A8DCEC" stroke-width="1.5"/>
+          <path d="M55 41 Q56 52 54 62" stroke="#A8DCEC" stroke-width="1.5"/>
+          <path d="M61 40 Q62 50 60 60" stroke="#A8DCEC" stroke-width="1.5"/>
+        </g>
+        <g fill="#7DC8E8">
+          <circle cx="34" cy="68" r="1.5"/>
+          <circle cx="42" cy="72" r="1.8"/>
+          <circle cx="50" cy="74" r="2.2"/>
+          <circle cx="58" cy="72" r="1.8"/>
+          <circle cx="66" cy="68" r="1.5"/>
+        </g>
+        <ellipse cx="50" cy="86" rx="38" ry="6" fill="#A8DCEC" stroke="#1F2937" stroke-width="2.2"/>
+        <ellipse cx="50" cy="85" rx="36" ry="4" fill="#7DC8E8" opacity="0.6"/>
+        <path d="M12 86 L14 96 L86 96 L88 86" fill="#D8E0E4" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="50" cy="90" r="3" fill="#5B6770" stroke="#1F2937" stroke-width="1.5"/>
+        <circle cx="50" cy="90" r="1.5" fill="#2C3E50"/>
+      </svg>`,
+
+      mom: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hairMom" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8B4F30"/>
+            <stop offset="100%" stop-color="#5A2D18"/>
+          </linearGradient>
+          <linearGradient id="skinMom" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F8D5B0"/>
+            <stop offset="100%" stop-color="#E8B080"/>
+          </linearGradient>
+          <linearGradient id="shirtMom" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#E885A8"/>
+            <stop offset="100%" stop-color="#B84878"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="50" cy="94" rx="30" ry="2.5" fill="#1F2937" opacity="0.18"/>
+        <path d="M22 40 Q20 22 30 14 Q40 8 50 8 Q60 8 70 14 Q80 22 78 40 Q80 50 76 60 L72 64 L28 64 L24 60 Q20 50 22 40 Z" fill="url(#hairMom)" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M22 44 Q14 52 16 70 Q18 80 22 84 L30 80 L30 60 Z" fill="url(#hairMom)" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M78 44 Q86 52 84 70 Q82 80 78 84 L70 80 L70 60 Z" fill="url(#hairMom)" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <ellipse cx="50" cy="48" rx="19" ry="23" fill="url(#skinMom)" stroke="#1F2937" stroke-width="2.2"/>
+        <path d="M30 36 Q32 28 40 26 Q50 22 60 26 Q68 28 70 36 L68 40 Q60 32 50 32 Q40 32 32 40 Z" fill="url(#hairMom)" stroke="#1F2937" stroke-width="2"/>
+        <path d="M32 38 Q34 34 38 32" stroke="#5A2D18" stroke-width="1" fill="none" opacity="0.7"/>
+        <ellipse cx="34" cy="48" rx="1.5" ry="2.5" fill="#2C3E50"/>
+        <path d="M68 48 Q66 50 64 50" stroke="#2C3E50" stroke-width="0.5" fill="none"/>
+        <ellipse cx="42" cy="48" rx="2.5" ry="3" fill="#FFFFFF"/>
+        <ellipse cx="58" cy="48" rx="2.5" ry="3" fill="#FFFFFF"/>
+        <circle cx="42" cy="49" r="2" fill="#5A8A6B"/>
+        <circle cx="58" cy="49" r="2" fill="#5A8A6B"/>
+        <circle cx="42" cy="49" r="1" fill="#1F2937"/>
+        <circle cx="58" cy="49" r="1" fill="#1F2937"/>
+        <circle cx="42.7" cy="48.3" r="0.6" fill="#FFFFFF"/>
+        <circle cx="58.7" cy="48.3" r="0.6" fill="#FFFFFF"/>
+        <path d="M37 43 Q42 41 47 43" stroke="#5A2D18" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M53 43 Q58 41 63 43" stroke="#5A2D18" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M48 52 Q50 55 52 52 L52 55 Q50 56 48 55 Z" fill="#E8B080" stroke="#C68A5C" stroke-width="0.8"/>
+        <path d="M44 60 Q50 65 56 60 Q54 64 50 64 Q46 64 44 60 Z" fill="#D84068" stroke="#1F2937" stroke-width="1.5"/>
+        <path d="M46 62 L54 62" stroke="#FFFFFF" stroke-width="0.8"/>
+        <circle cx="36" cy="56" r="3" fill="#F8A8B8" opacity="0.6"/>
+        <circle cx="64" cy="56" r="3" fill="#F8A8B8" opacity="0.6"/>
+        <circle cx="28" cy="50" r="1.5" fill="#F4D85E" stroke="#D89A30" stroke-width="0.6"/>
+        <circle cx="72" cy="50" r="1.5" fill="#F4D85E" stroke="#D89A30" stroke-width="0.6"/>
+        <path d="M28 78 Q30 70 50 70 Q70 70 72 78 L74 92 L26 92 Z" fill="url(#shirtMom)" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M44 72 Q50 75 56 72 L52 78 L50 80 L48 78 Z" fill="#F8D5B0" stroke="#1F2937" stroke-width="1.8"/>
+        <path d="M50 80 L50 88" stroke="#9B3858" stroke-width="0.8"/>
+        <path d="M36 76 L42 78 M58 78 L64 76" stroke="#9B3858" stroke-width="1"/>
+        <circle cx="50" cy="78" r="2.5" fill="#F4D85E" stroke="#D89A30" stroke-width="1"/>
+      </svg>`,
+
+      dad: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hairDad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4A3328"/>
+            <stop offset="100%" stop-color="#2A1A12"/>
+          </linearGradient>
+          <linearGradient id="skinDad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F4C898"/>
+            <stop offset="100%" stop-color="#D89E68"/>
+          </linearGradient>
+          <linearGradient id="shirtDad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6B95C8"/>
+            <stop offset="100%" stop-color="#3A5B8C"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="50" cy="94" rx="30" ry="2.5" fill="#1F2937" opacity="0.18"/>
+        <path d="M26 38 Q26 14 50 12 Q74 14 74 38 L74 46 L26 46 Z" fill="url(#hairDad)" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <ellipse cx="50" cy="48" rx="19" ry="22" fill="url(#skinDad)" stroke="#1F2937" stroke-width="2.2"/>
+        <path d="M28 36 Q30 26 40 24 L60 24 Q70 26 72 36 L72 44 Q70 38 60 38 L40 38 Q30 38 28 44 Z" fill="url(#hairDad)" stroke="#1F2937" stroke-width="2"/>
+        <path d="M30 30 Q34 26 40 26 M60 26 Q66 26 70 30" stroke="#1A0F08" stroke-width="0.8" fill="none"/>
+        <ellipse cx="42" cy="48" rx="2.5" ry="3" fill="#FFFFFF"/>
+        <ellipse cx="58" cy="48" rx="2.5" ry="3" fill="#FFFFFF"/>
+        <circle cx="42" cy="49" r="2" fill="#3A5630"/>
+        <circle cx="58" cy="49" r="2" fill="#3A5630"/>
+        <circle cx="42" cy="49" r="1" fill="#1F2937"/>
+        <circle cx="58" cy="49" r="1" fill="#1F2937"/>
+        <circle cx="42.7" cy="48.3" r="0.6" fill="#FFFFFF"/>
+        <circle cx="58.7" cy="48.3" r="0.6" fill="#FFFFFF"/>
+        <path d="M36 43 L48 43 M52 43 L64 43" stroke="#1F2937" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M36 42 Q42 40 48 42 M52 42 Q58 40 64 42" stroke="#2A1A12" stroke-width="1" fill="none"/>
+        <path d="M48 52 Q50 55 52 52 Q52 55 50 56 Q48 55 48 52 Z" fill="#D89E68" stroke="#A06820" stroke-width="0.8"/>
+        <path d="M38 58 Q40 62 44 64 L56 64 Q60 62 62 58 Q60 66 56 70 L50 72 L44 70 Q40 66 38 58 Z" fill="url(#hairDad)" stroke="#1F2937" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M44 65 L56 65 M46 68 L54 68" stroke="#1A0F08" stroke-width="0.6" opacity="0.5"/>
+        <path d="M46 66 Q50 68 54 66" stroke="#D86F4F" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <circle cx="36" cy="56" r="2.5" fill="#F8A878" opacity="0.5"/>
+        <circle cx="64" cy="56" r="2.5" fill="#F8A878" opacity="0.5"/>
+        <path d="M28 78 Q30 70 50 70 Q70 70 72 78 L74 92 L26 92 Z" fill="url(#shirtDad)" stroke="#1F2937" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M45 70 L50 74 L55 70 L52 78 L50 82 L48 78 Z" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.8"/>
+        <path d="M50 74 L50 82" stroke="#2C3E50" stroke-width="1"/>
+        <path d="M30 80 L36 84 M70 80 L64 84" stroke="#2A3F60" stroke-width="0.8"/>
+      </svg>`
+    };
+
+    // ============ Default Cards ============
+    const DEFAULT_CARDS = [
+      { id: 'water', label: 'לשתות', speech: 'בא לי לשתות מים', icon: 'water', tint: 'water', photo: 'water.jpg' },
+      { id: 'food', label: 'לאכול', speech: 'אני רעב', icon: 'food', tint: 'food' },
+      { id: 'toilet', label: 'שירותים', speech: 'אני צריך לשירותים', icon: 'toilet', tint: 'toilet', photo: 'toilet.jpg' },
+      { id: 'sleep', label: 'לישון', speech: 'אני עייף', icon: 'sleep', tint: 'sleep' },
+      { id: 'walk', label: 'לטייל', speech: 'בא לי ללכת לטייל', icon: 'walk', tint: 'walk' },
+      { id: 'help', label: 'עזרה', speech: 'אני צריך עזרה', icon: 'help', tint: 'help' },
+      { id: 'shower', label: 'להתקלח', speech: 'אני זקוק למקלחת', icon: 'shower', tint: 'shower' },
+      { id: 'mom', label: 'אמא', speech: 'אני מתגעגע לאמא', icon: 'mom', tint: 'mom', photo: 'mom.jpg' },
+      { id: 'dad', label: 'אבא', speech: 'אני מתגעגע לאבא', icon: 'dad', tint: 'dad', photo: 'dad.jpg' }
+    ];
+
+    const EMOJI_OPTIONS = [
+      '🍎','🍌','🍇','🍓','🥕','🍪','🥛','🧃','🍫','🍰','🍕','🌮',
+      '🚗','🚌','🚲','✈️','🚂','🛴','⚽','🏀','🎾','🎨','🎭','🎪',
+      '📚','✏️','🖍️','🎵','🎸','🎹','🐶','🐱','🐰','🐻','🦄','🐼',
+      '☀️','🌧️','❄️','🌈','🌳','🌸','🏠','🛁','🪥','🧼','🧸','🎁',
+      '😊','😢','😴','😡','🤗','❤️','🌟','💧','🔥','💤','🎶','💬'
+    ];
+
+    const TINT_VARS = ['water', 'food', 'toilet', 'sleep', 'walk', 'help', 'shower', 'mom', 'dad'];
+
+    // ============ State ============
+    let cards = [];
+    let voices = [];
+    let selectedVoice = null;
+    let selectedEmoji = '😊';
+    let selectedPhoto = null;        // data URL when user uploads a photo
+    let iconMode = 'emoji';          // 'emoji' or 'photo'
+    let editingCardId = null;         // id of card being edited (null = new card)
+    let isEditMode = false;
+    let speechUnlocked = false;
+    let voicesReady = false;
+    const synth = window.speechSynthesis;
+
+    function showToast(msg, duration = 2000) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    function showStatus(text, btnText, onClick) {
+      const banner = document.getElementById('statusBanner');
+      document.getElementById('statusText').textContent = text;
+      const btn = document.getElementById('statusActionBtn');
+      if (btnText) {
+        btn.textContent = btnText;
+        btn.style.display = '';
+        btn.onclick = onClick;
+      } else {
+        btn.style.display = 'none';
+      }
+      banner.classList.add('show');
+    }
+
+    function hideStatus() {
+      document.getElementById('statusBanner').classList.remove('show');
+    }
+
+    // ============ Persistence ============
+    function loadState() {
+      const saved = localStorage.getItem('mevadrim-cards');
+      if (saved) {
+        try { cards = JSON.parse(saved); }
+        catch { cards = [...DEFAULT_CARDS]; }
+      } else {
+        cards = [...DEFAULT_CARDS];
+      }
+
+      // Add any new default cards the user doesn't have yet (preserves customizations)
+      const existingIds = new Set(cards.map(c => c.id));
+      const newCards = DEFAULT_CARDS.filter(c => !existingIds.has(c.id));
+      if (newCards.length > 0) {
+        cards = [...cards, ...newCards];
+        saveCards();
+      }
+
+      // Migration: rewrite default speeches to use unambiguous masculine forms.
+      // The word "רוצה" is written identically for both genders in Hebrew, so
+      // female TTS voices (Carmit) pronounce it as feminine. We switch to
+      // adjectives/verbs whose written form is clearly masculine (different
+      // from the feminine form), so the TTS engine cannot mis-gender.
+      let migrated = false;
+      const speechMigrations = {
+        'water': { old: ['אני רוצה לשתות', 'אני צמא'], new: 'בא לי לשתות מים' },
+        'food': { old: ['אני רוצה לאכול', 'אני רעב'], new: 'אני רעב' },
+        'sleep': { old: ['אני רוצה לישון', 'אני עייף'], new: 'אני עייף' },
+        'walk': { old: ['אני רוצה לטייל', 'אני יוצא לטייל', 'אני רוצה לצאת לטייל בחוץ'], new: 'בא לי ללכת לטייל' },
+        'shower': { old: ['אני רוצה להתקלח'], new: 'אני זקוק למקלחת' },
+        'mom': { old: ['אני רוצה את אמא'], new: 'אני מתגעגע לאמא' },
+        'dad': { old: ['אני רוצה את אבא'], new: 'אני מתגעגע לאבא' }
+      };
+      for (const [id, mig] of Object.entries(speechMigrations)) {
+        const card = cards.find(c => c.id === id);
+        if (card && mig.old.includes(card.speech) && card.speech !== mig.new) {
+          card.speech = mig.new;
+          migrated = true;
+        }
+      }
+      // Migration: attach the bundled mom photo if the user hasn't set one
+      const momCard = cards.find(c => c.id === 'mom');
+      if (momCard && !momCard.photo) {
+        momCard.photo = 'mom.jpg';
+        migrated = true;
+      }
+      // Migration: attach the bundled water photo if the user hasn't set one
+      const waterCard = cards.find(c => c.id === 'water');
+      if (waterCard && !waterCard.photo) {
+        waterCard.photo = 'water.jpg';
+        migrated = true;
+      }
+      // Migration: attach the bundled dad photo if the user hasn't set one
+      const dadCard = cards.find(c => c.id === 'dad');
+      if (dadCard && !dadCard.photo) {
+        dadCard.photo = 'dad.jpg';
+        migrated = true;
+      }
+      // Migration: attach the bundled toilet photo if the user hasn't set one
+      const toiletCard = cards.find(c => c.id === 'toilet');
+      if (toiletCard && !toiletCard.photo) {
+        toiletCard.photo = 'toilet.jpg';
+        migrated = true;
+      }
+      if (migrated) saveCards();
+
+      const theme = localStorage.getItem('mevadrim-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      updateThemeButton();
+
+      const rate = localStorage.getItem('mevadrim-rate') || '0.85';
+      document.getElementById('rateSelect').value = rate;
+
+      // Migration: users on the previous default (1.5) get bumped up to the new child-like default
+      let pitch = localStorage.getItem('mevadrim-pitch');
+      if (pitch === '1.5') {
+        pitch = '1.9';
+        localStorage.setItem('mevadrim-pitch', pitch);
+      } else if (!pitch) {
+        pitch = '1.9';
+      }
+      document.getElementById('pitchSelect').value = pitch;
+
+      // Default to 'system' engine (Microsoft Asaf is male Hebrew voice on Windows)
+      let engine = localStorage.getItem('mevadrim-engine');
+      if (!engine || engine === 'asaf') {
+        // Migrate users from 'asaf' (which was actually returning Carmit/female) → 'system'
+        engine = 'system';
+        localStorage.setItem('mevadrim-engine', engine);
+      }
+      document.getElementById('engineSelect').value = engine;
+      updateEngineUI(engine);
+    }
+
+    function updateEngineUI(engine) {
+      const voiceRow = document.getElementById('voiceRow');
+      if (voiceRow) {
+        voiceRow.style.opacity = engine === 'system' ? '1' : '0.5';
+        voiceRow.style.pointerEvents = engine === 'system' ? 'auto' : 'none';
+      }
+    }
+
+    function saveCards() {
+      localStorage.setItem('mevadrim-cards', JSON.stringify(cards));
+    }
+
+    function saveTheme(theme) {
+      localStorage.setItem('mevadrim-theme', theme);
+    }
+
+    function saveRate(rate) {
+      localStorage.setItem('mevadrim-rate', rate);
+    }
+
+    function savePitch(pitch) {
+      localStorage.setItem('mevadrim-pitch', pitch);
+    }
+
+    function saveEngine(engine) {
+      localStorage.setItem('mevadrim-engine', engine);
+    }
+
+    function saveVoice(voiceName) {
+      localStorage.setItem('mevadrim-voice', voiceName);
+    }
+
+    // ============ Render ============
+    function render() {
+      const grid = document.getElementById('cardGrid');
+      grid.innerHTML = '';
+
+      cards.forEach((card, index) => {
+        const el = document.createElement('div');
+        el.className = 'card';
+        const tintIdx = index % TINT_VARS.length;
+        const tintName = card.tint || TINT_VARS[tintIdx];
+        el.style.setProperty('--card-tint', `var(--tint-${tintName})`);
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-label', card.speech);
+
+        const iconHtml = `<div class="card-icon">${iconImgHtml(card)}</div>`;
+
+        el.innerHTML = `
+          <button class="card-delete" aria-label="מחק">×</button>
+          <div class="card-edit-hint">✎</div>
+          ${iconHtml}
+          <div class="card-label">${card.label}</div>
+        `;
+
+        // Mark the icon container if this is a personal photo
+        if (card.photo) {
+          el.querySelector('.card-icon').classList.add('has-photo');
+        }
+
+        el.addEventListener('click', (e) => {
+          if (e.target.classList.contains('card-delete')) {
+            deleteCard(card.id);
+            return;
+          }
+          if (isEditMode) {
+            openAddCardModal(card);
+            return;
+          }
+          unlockSpeech();
+          speak(card.speech);
+          el.classList.add('speaking');
+          setTimeout(() => el.classList.remove('speaking'), 600);
+        });
+
+        el.addEventListener('keypress', (e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && !isEditMode) {
+            unlockSpeech();
+            speak(card.speech);
+            el.classList.add('speaking');
+            setTimeout(() => el.classList.remove('speaking'), 600);
+          }
+        });
+
+        grid.appendChild(el);
+      });
+
+      // Add "+" card
+      const addEl = document.createElement('div');
+      addEl.className = 'card add-new-card';
+      addEl.setAttribute('role', 'button');
+      addEl.setAttribute('aria-label', 'הוסף כרטיסיה חדשה');
+      addEl.innerHTML = `
+        <div class="card-icon">+</div>
+        <div class="card-label">הוסף חדש</div>
+      `;
+      addEl.addEventListener('click', openAddCardModal);
+      grid.appendChild(addEl);
+    }
+
+    // ============ Speech ============
+    function checkSpeechSupport() {
+      if (!('speechSynthesis' in window)) {
+        showStatus('הדפדפן הזה לא תומך בהקראה קולית. נסה Chrome, Edge או Safari.', null, null);
+        return false;
+      }
+      return true;
+    }
+
+    function loadVoices() {
+      voices = synth.getVoices();
+      if (voices.length === 0) return;
+      voicesReady = true;
+
+      const hebrewVoices = voices.filter(v => v.lang.startsWith('he'));
+      const voiceSelect = document.getElementById('voiceSelect');
+      voiceSelect.innerHTML = '';
+
+      const allVoices = hebrewVoices.length > 0 ? hebrewVoices : voices;
+
+      allVoices.forEach(voice => {
+        const opt = document.createElement('option');
+        opt.value = voice.name;
+        const isHebrew = voice.lang.startsWith('he');
+        const gender = guessGender(voice.name);
+        opt.textContent = `${voice.name}${gender ? ' (' + gender + ')' : ''}${!isHebrew ? ' [' + voice.lang + ']' : ''}`;
+        voiceSelect.appendChild(opt);
+      });
+
+      const savedVoice = localStorage.getItem('mevadrim-voice');
+      if (savedVoice && allVoices.find(v => v.name === savedVoice)) {
+        voiceSelect.value = savedVoice;
+        selectedVoice = allVoices.find(v => v.name === savedVoice);
+      } else {
+        // Prefer Asaf (male Hebrew voice) over Hila (female) for the boy user
+        const malePreferred = allVoices.find(v => /asaf|male/i.test(v.name))
+          || allVoices.find(v => guessGender(v.name) === 'גברי');
+        selectedVoice = malePreferred || allVoices[0];
+        if (selectedVoice) {
+          voiceSelect.value = selectedVoice.name;
+          localStorage.setItem('mevadrim-voice', selectedVoice.name);
+        }
+      }
+
+      if (hebrewVoices.length === 0 && voices.length > 0) {
+        showStatus(
+          'לא נמצאו קולות בעברית במערכת. ההקראה תתבצע בקול ברירת המחדל. להתקנת קול עברי: הגדרות Windows → שעון ושפה → דיבור → הוסף קולות.',
+          'הבנתי',
+          () => hideStatus()
+        );
+      }
+    }
+
+    function guessGender(name) {
+      const lower = name.toLowerCase();
+      if (lower.includes('hila') || lower.includes('carmit') || lower.includes('female') || lower.includes('woman')) return 'נשי';
+      if (lower.includes('asaf') || lower.includes('male') || lower.includes('man')) return 'גברי';
+      return '';
+    }
+
+    function unlockSpeech() {
+      if (speechUnlocked) return;
+      try {
+        const u = new SpeechSynthesisUtterance('');
+        u.volume = 0;
+        synth.speak(u);
+        speechUnlocked = true;
+      } catch (e) {}
+    }
+
+    // ===== Online TTS implementation =====
+    let currentAudio = null;
+
+    function buildTtsUrl(engine, text) {
+      const encoded = encodeURIComponent(text);
+      if (engine === 'asaf') {
+        // StreamElements TTS with Asaf — male Hebrew voice
+        return `https://api.streamelements.com/kappa/v2/speech?voice=Asaf&text=${encoded}`;
+      }
+      // Google Translate TTS — female Hebrew voice
+      return `https://translate.google.com/translate_tts?ie=UTF-8&tl=iw&client=tw-ob&q=${encoded}`;
+    }
+
+    function speakOnline(text, engine) {
+      // Stop any current playback
+      if (currentAudio) {
+        try { currentAudio.pause(); } catch (e) {}
+        currentAudio = null;
+      }
+      try { if (synth.speaking || synth.pending) synth.cancel(); } catch (e) {}
+
+      const pitch = parseFloat(document.getElementById('pitchSelect').value) || 1.9;
+      const rate = parseFloat(document.getElementById('rateSelect').value) || 0.85;
+
+      const url = buildTtsUrl(engine, text);
+
+      const audio = new Audio(url);
+      currentAudio = audio;
+      // playbackRate affects both pitch AND speed.
+      // For child voice: pitch dominates, rate has weaker effect so user can fine-tune speed.
+      const blendedRate = pitch * (0.5 + 0.5 * rate); // rate=1→pitch×1, rate=0.85→pitch×0.925
+      audio.playbackRate = Math.max(0.5, Math.min(4, blendedRate));
+      audio.preservesPitch = false;
+      audio.volume = 1;
+
+      let started = false;
+      audio.onplaying = () => { started = true; hideStatus(); };
+      audio.onerror = () => {
+        showStatus('הקול האונליין לא זמין כרגע. מעבר לקול המערכת.', 'נסה שוב', () => speakOnline(text, engine));
+        speakNative(text);
+      };
+
+      const playPromise = audio.play();
+      if (playPromise && playPromise.catch) {
+        playPromise.catch((err) => {
+          console.warn('Online TTS playback failed:', err);
+          speakNative(text);
+        });
+      }
+
+      // Safety timeout — if audio never starts playing, fall back to native
+      setTimeout(() => {
+        if (!started && currentAudio === audio) {
+          console.warn('Online TTS did not start within timeout, falling back');
+          speakNative(text);
+        }
+      }, 3000);
+    }
+
+    function speakNative(text) {
+      if (!checkSpeechSupport()) return;
+
+      try {
+        if (synth.speaking || synth.pending) synth.cancel();
+      } catch (e) {}
+
+      // Re-fetch voices if not yet loaded
+      if (!voicesReady || voices.length === 0) {
+        voices = synth.getVoices();
+        if (voices.length > 0) loadVoices();
+      }
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'he-IL';
+      utter.rate = parseFloat(document.getElementById('rateSelect').value) || 0.85;
+      utter.pitch = parseFloat(document.getElementById('pitchSelect').value) || 1.5;
+      utter.volume = 1;
+      if (selectedVoice) utter.voice = selectedVoice;
+
+      let spoke = false;
+      utter.onstart = () => { spoke = true; hideStatus(); };
+      utter.onerror = (e) => {
+        console.warn('Speech error:', e);
+        if (e.error === 'not-allowed') {
+          showStatus(
+            'הדפדפן חוסם הקראה. אם האפליקציה רצה בתצוגה מקדימה, פתח את index.html בדפדפן רגיל (Chrome/Edge).',
+            'נסה שוב',
+            () => speak(text)
+          );
+        } else if (e.error === 'synthesis-failed' || e.error === 'language-unavailable') {
+          showStatus('הקול לא הצליח להפעיל. נסה לבחור קול אחר בהגדרות.', 'פתח הגדרות', () => {
+            hideStatus();
+            document.getElementById('settingsModal').classList.add('show');
+          });
+        } else {
+          showToast('שגיאה בהקראה: ' + e.error);
+        }
+      };
+
+      try {
+        synth.speak(utter);
+      } catch (err) {
+        showToast('לא ניתן להפעיל הקראה');
+      }
+
+      // Safety timeout — if nothing spoke after 1s, show diagnostic
+      setTimeout(() => {
+        if (!spoke && !synth.speaking) {
+          if (voices.length === 0) {
+            showStatus('הקולות לא נטענו עדיין. לחץ "בדוק קול" לניסיון חוזר.', 'בדוק קול', () => {
+              loadVoices();
+              speak(text);
+            });
+          }
+        }
+      }, 1500);
+    }
+
+    // Main dispatcher — routes to the chosen TTS engine
+    function speak(text) {
+      let engine = (document.getElementById('engineSelect') || {}).value
+        || localStorage.getItem('mevadrim-engine')
+        || 'system';
+      // Legacy: 'asaf' was an online engine that actually returned a female voice — re-route to system
+      if (engine === 'asaf') engine = 'system';
+      if (engine === 'google') {
+        speakOnline(text, engine);
+      } else {
+        speakNative(text);
+      }
+    }
+
+    // ============ Theme ============
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      saveTheme(next);
+      updateThemeButton();
+    }
+
+    function updateThemeButton() {
+      const theme = document.documentElement.getAttribute('data-theme');
+      document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+      const toggle = document.getElementById('themeToggle');
+      if (toggle) toggle.classList.toggle('on', theme === 'dark');
+    }
+
+    // ============ Edit Mode ============
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      document.body.classList.toggle('edit-mode', isEditMode);
+      document.getElementById('editBtn').textContent = isEditMode ? '✓' : '✏️';
+    }
+
+    function deleteCard(id) {
+      if (!confirm('למחוק את הכרטיסיה?')) return;
+      cards = cards.filter(c => c.id !== id);
+      saveCards();
+      render();
+    }
+
+    // ============ Add / Edit Card ============
+    function openAddCardModal(cardToEdit) {
+      editingCardId = cardToEdit ? cardToEdit.id : null;
+
+      document.getElementById('cardModalTitle').textContent =
+        cardToEdit ? 'עריכת כרטיסיה' : 'הוספת כרטיסיה';
+      document.getElementById('saveCardBtn').textContent =
+        cardToEdit ? 'שמירה' : 'הוסף';
+
+      document.getElementById('newCardLabel').value = cardToEdit ? cardToEdit.label : '';
+      document.getElementById('newCardSpeech').value = cardToEdit ? cardToEdit.speech : '';
+
+      // Determine icon mode + initial values
+      if (cardToEdit && cardToEdit.photo) {
+        iconMode = 'photo';
+        selectedPhoto = cardToEdit.photo;
+        selectedEmoji = EMOJI_OPTIONS[0];
+      } else {
+        iconMode = 'emoji';
+        selectedPhoto = null;
+        if (cardToEdit && cardToEdit.icon && !ICONS[cardToEdit.icon]) {
+          // Custom emoji card
+          selectedEmoji = cardToEdit.icon;
+        } else if (cardToEdit && ICONS[cardToEdit.icon]) {
+          // Built-in card — use its default emoji
+          selectedEmoji = ICONS[cardToEdit.icon].emoji;
+        } else {
+          selectedEmoji = EMOJI_OPTIONS[0];
+        }
+      }
+
+      updateIconModeUI();
+      renderEmojiGrid();
+      renderPhotoPreview();
+      document.getElementById('addCardModal').classList.add('show');
+    }
+
+    function closeAddCardModal() {
+      document.getElementById('addCardModal').classList.remove('show');
+      editingCardId = null;
+      selectedPhoto = null;
+    }
+
+    function updateIconModeUI() {
+      document.querySelectorAll('.icon-mode-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.mode === iconMode);
+      });
+      document.getElementById('emojiGrid').style.display =
+        iconMode === 'emoji' ? '' : 'none';
+      document.getElementById('photoUploadArea').classList.toggle(
+        'show', iconMode === 'photo'
+      );
+    }
+
+    function renderEmojiGrid() {
+      const grid = document.getElementById('emojiGrid');
+      grid.innerHTML = '';
+      EMOJI_OPTIONS.forEach(emoji => {
+        const el = document.createElement('div');
+        el.className = 'emoji-option';
+        if (emoji === selectedEmoji) el.classList.add('selected');
+        el.textContent = emoji;
+        el.addEventListener('click', () => {
+          selectedEmoji = emoji;
+          renderEmojiGrid();
+        });
+        grid.appendChild(el);
+      });
+    }
+
+    function renderPhotoPreview() {
+      const preview = document.getElementById('photoPreview');
+      if (selectedPhoto) {
+        preview.innerHTML = `<img src="${selectedPhoto}" alt="תצוגה מקדימה"/>`;
+      } else {
+        preview.innerHTML = '<div class="photo-preview-empty">אין תמונה<br/>לחץ "בחר תמונה"</div>';
+      }
+    }
+
+    async function handlePhotoUpload(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('יש לבחור קובץ תמונה');
+        return;
+      }
+      try {
+        selectedPhoto = await processImageFile(file, 400);
+        renderPhotoPreview();
+      } catch (err) {
+        showToast('שגיאה בטעינת התמונה');
+        console.error(err);
+      }
+    }
+
+    function saveNewCard() {
+      const label = document.getElementById('newCardLabel').value.trim();
+      const speech = document.getElementById('newCardSpeech').value.trim();
+      if (!label || !speech) {
+        showToast('יש למלא שם וטקסט להקראה');
+        return;
+      }
+
+      if (editingCardId) {
+        // Update existing card
+        const card = cards.find(c => c.id === editingCardId);
+        if (card) {
+          card.label = label;
+          card.speech = speech;
+          if (iconMode === 'photo' && selectedPhoto) {
+            card.photo = selectedPhoto;
+          } else if (iconMode === 'emoji') {
+            delete card.photo;
+            // If it's a built-in card, keep the icon key; otherwise use the emoji
+            if (!ICONS[card.icon]) {
+              card.icon = selectedEmoji;
+            }
+          }
+        }
+      } else {
+        // New card
+        const newCard = {
+          id: 'custom-' + Date.now(),
+          label,
+          speech,
+          icon: selectedEmoji,
+          tint: TINT_VARS[cards.length % TINT_VARS.length]
+        };
+        if (iconMode === 'photo' && selectedPhoto) {
+          newCard.photo = selectedPhoto;
+        }
+        cards.push(newCard);
+      }
+
+      saveCards();
+      render();
+      closeAddCardModal();
+    }
+
+    // ============ Init ============
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      render();
+
+      if (!checkSpeechSupport()) return;
+
+      if (synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = loadVoices;
+      }
+      loadVoices();
+
+      // Voices on Chrome are often loaded async — retry a few times
+      let voiceAttempts = 0;
+      const voiceInterval = setInterval(() => {
+        if (voicesReady || voiceAttempts++ > 10) {
+          clearInterval(voiceInterval);
+          if (!voicesReady) {
+            showStatus(
+              'הקולות לא נטענו. נסה לרענן את הדף או לפתוח בדפדפן רגיל.',
+              'נסה שוב',
+              () => { loadVoices(); hideStatus(); }
+            );
+          }
+          return;
+        }
+        loadVoices();
+      }, 250);
+
+      // Unlock speech on any user interaction
+      const unlockOnce = () => {
+        unlockSpeech();
+        document.removeEventListener('click', unlockOnce);
+        document.removeEventListener('touchstart', unlockOnce);
+      };
+      document.addEventListener('click', unlockOnce);
+      document.addEventListener('touchstart', unlockOnce);
+
+      document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+      document.getElementById('editBtn').addEventListener('click', toggleEditMode);
+
+      document.getElementById('settingsBtn').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.add('show');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.remove('show');
+      });
+      document.getElementById('settingsModal').addEventListener('click', (e) => {
+        if (e.target.id === 'settingsModal') {
+          document.getElementById('settingsModal').classList.remove('show');
+        }
+      });
+
+      document.getElementById('voiceSelect').addEventListener('change', (e) => {
+        selectedVoice = voices.find(v => v.name === e.target.value);
+        saveVoice(e.target.value);
+        unlockSpeech();
+        speak('שלום');
+      });
+
+      document.getElementById('rateSelect').addEventListener('change', (e) => {
+        saveRate(e.target.value);
+      });
+
+      document.getElementById('pitchSelect').addEventListener('change', (e) => {
+        savePitch(e.target.value);
+        unlockSpeech();
+        speak('שלום, אני יכול לדבר');
+      });
+
+      document.getElementById('engineSelect').addEventListener('change', (e) => {
+        saveEngine(e.target.value);
+        updateEngineUI(e.target.value);
+        unlockSpeech();
+        speak('שלום, אני יכול לדבר');
+      });
+
+      document.getElementById('cancelAddCardBtn').addEventListener('click', closeAddCardModal);
+      document.getElementById('saveCardBtn').addEventListener('click', saveNewCard);
+      document.getElementById('addCardModal').addEventListener('click', (e) => {
+        if (e.target.id === 'addCardModal') closeAddCardModal();
+      });
+
+      // Icon mode tabs (emoji vs photo)
+      document.querySelectorAll('.icon-mode-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          iconMode = tab.dataset.mode;
+          updateIconModeUI();
+        });
+      });
+
+      // Photo upload handlers
+      document.getElementById('photoUploadBtn').addEventListener('click', () => {
+        document.getElementById('photoFileInput').click();
+      });
+      document.getElementById('photoFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handlePhotoUpload(file);
+        e.target.value = ''; // allow re-uploading the same file
+      });
+    });
+
+    // Register service worker for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
